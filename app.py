@@ -1,0 +1,353 @@
+
+import streamlit as st
+from PIL import Image
+import numpy as np
+
+try:
+    import tensorflow as tf
+    MODEL_AVAILABLE = True
+    MODEL_ERROR = None
+except Exception as e:
+    tf = None
+    MODEL_AVAILABLE = False
+    MODEL_ERROR = str(e)
+
+
+@st.cache_resource
+def load_model():
+    if not MODEL_AVAILABLE:
+        return None
+    return tf.keras.models.load_model("kisan_mitra_model.keras")
+
+
+model = load_model()
+
+def preprocess_image(image):
+    image = image.convert("RGB")
+    image = image.resize((224, 224))
+
+    image_array = np.array(image)
+    image_array = image_array / 255.0
+
+    image_array = np.expand_dims(image_array, axis=0)
+
+    return image_array
+
+CLASS_NAMES = [
+    "Early Blight",
+    "Late Blight",
+    "Healthy"
+]  
+# ---------------- PAGE SETTINGS ----------------
+
+st.set_page_config(
+    page_title="Kisan Mitra | Smart Farming Assistant",
+    page_icon="🌱",
+    layout="wide"
+)
+
+# ---------------- TRANSLATIONS ----------------
+
+translations = {
+    "English": {
+        "home": "Home",
+        "doctor": "AI Crop Doctor",
+        "guide": "Farming Guide",
+        "about": "About Us",
+        "welcome": "Welcome to Kisan Mitra!",
+        "subtitle": "A smarter and greener future for every farmer.",
+        "intro": "Your friendly farming companion. Understand your crops, explore farming tips and discover the power of Artificial Intelligence.",
+        "start": "🌿 Explore Kisan Mitra",
+        "features": "How can we help you today?",
+        "crop_title": "📸 AI Crop Doctor",
+        "crop_desc": "Upload a photo of a crop leaf to check for possible diseases.",
+        "guide_title": "🌾 Farming Guide",
+        "guide_desc": "Learn simple tips about crops, soil and plant care.",
+        "weather_title": "☀️ Smart Farming",
+        "weather_desc": "Explore useful information for better farming.",
+        "easy": "Made for every generation",
+        "easy_desc": "Easy enough for children to use with their parents and grandparents.",
+        "footer": "Growing a healthier tomorrow, together.",
+        "choose": "Choose your language",
+        "doctor_text": "Upload a crop leaf photo here. AI analysis will be added next.",
+        "guide_text": "Simple crop-care information will be available here.",
+        "about_text": "Kisan Mitra is an AI-powered farming assistant created by Team HackHers."
+    },
+    "हिंदी": {
+        "home": "होम",
+        "doctor": "फसल डॉक्टर",
+        "guide": "खेती की जानकारी",
+        "about": "हमारे बारे में",
+        "welcome": "किसान मित्र में आपका स्वागत है!",
+        "subtitle": "हर किसान के लिए एक स्मार्ट और हरित भविष्य।",
+        "intro": "आपका खेती में मददगार साथी। अपनी फसलों को समझें, खेती के सुझाव जानें और कृत्रिम बुद्धिमत्ता की शक्ति का लाभ उठाएँ।",
+        "start": "🌿 किसान मित्र देखें",
+        "features": "आज हम आपकी कैसे मदद कर सकते हैं?",
+        "crop_title": "📸 एआई फसल डॉक्टर",
+        "crop_desc": "संभावित बीमारी की जाँच के लिए पत्ते की फोटो अपलोड करें।",
+        "guide_title": "🌾 खेती की जानकारी",
+        "guide_desc": "फसल, मिट्टी और पौधों की देखभाल के आसान सुझाव जानें।",
+        "weather_title": "☀️ स्मार्ट खेती",
+        "weather_desc": "बेहतर खेती के लिए उपयोगी जानकारी देखें।",
+        "easy": "हर पीढ़ी के लिए आसान",
+        "easy_desc": "बच्चे भी अपने माता-पिता और दादा-दादी के साथ इसे आसानी से इस्तेमाल कर सकते हैं।",
+        "footer": "मिलकर एक स्वस्थ कल उगाएँ।",
+        "choose": "अपनी भाषा चुनें",
+        "doctor_text": "यहाँ फसल के पत्ते की फोटो अपलोड करें। एआई जाँच जल्द जोड़ी जाएगी।",
+        "guide_text": "यहाँ फसल की देखभाल की आसान जानकारी मिलेगी।",
+        "about_text": "किसान मित्र टीम HackHers द्वारा बनाया गया एआई आधारित खेती सहायक है।"
+    },
+    "ਪੰਜਾਬੀ": {
+        "home": "ਮੁੱਖ ਪੰਨਾ",
+        "doctor": "ਏਆਈ ਫ਼ਸਲ ਡਾਕਟਰ",
+        "guide": "ਖੇਤੀਬਾੜੀ ਗਾਈਡ",
+        "about": "ਸਾਡੇ ਬਾਰੇ",
+        "welcome": "ਕਿਸਾਨ ਮਿੱਤਰ ਵਿੱਚ ਤੁਹਾਡਾ ਸੁਆਗਤ ਹੈ!",
+        "subtitle": "ਹਰ ਕਿਸਾਨ ਲਈ ਇੱਕ ਸਮਾਰਟ ਅਤੇ ਹਰਿਆ-ਭਰਿਆ ਭਵਿੱਖ।",
+        "intro": "ਖੇਤੀਬਾੜੀ ਵਿੱਚ ਤੁਹਾਡਾ ਮਦਦਗਾਰ ਸਾਥੀ। ਆਪਣੀਆਂ ਫ਼ਸਲਾਂ ਨੂੰ ਸਮਝੋ, ਖੇਤੀ ਦੇ ਸੁਝਾਅ ਸਿੱਖੋ ਅਤੇ ਆਰਟੀਫ਼ਿਸ਼ਲ ਇੰਟੈਲੀਜੈਂਸ ਦੀ ਮਦਦ ਲਵੋ।",
+        "start": "🌿 ਕਿਸਾਨ ਮਿੱਤਰ ਵੇਖੋ",
+        "features": "ਅੱਜ ਅਸੀਂ ਤੁਹਾਡੀ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦੇ ਹਾਂ?",
+        "crop_title": "📸 ਏਆਈ ਫ਼ਸਲ ਡਾਕਟਰ",
+        "crop_desc": "ਸੰਭਾਵਿਤ ਬਿਮਾਰੀ ਦੀ ਜਾਂਚ ਲਈ ਪੱਤੇ ਦੀ ਤਸਵੀਰ ਅਪਲੋਡ ਕਰੋ।",
+        "guide_title": "🌾 ਖੇਤੀਬਾੜੀ ਗਾਈਡ",
+        "guide_desc": "ਫ਼ਸਲਾਂ, ਮਿੱਟੀ ਅਤੇ ਪੌਦਿਆਂ ਦੀ ਸੰਭਾਲ ਬਾਰੇ ਸੌਖੇ ਸੁਝਾਅ ਸਿੱਖੋ।",
+        "weather_title": "☀️ ਸਮਾਰਟ ਖੇਤੀ",
+        "weather_desc": "ਬਿਹਤਰ ਖੇਤੀ ਲਈ ਲਾਭਦਾਇਕ ਜਾਣਕਾਰੀ ਵੇਖੋ।",
+        "easy": "ਹਰ ਪੀੜ੍ਹੀ ਲਈ ਆਸਾਨ",
+        "easy_desc": "ਬੱਚੇ ਵੀ ਆਪਣੇ ਮਾਪਿਆਂ ਅਤੇ ਦਾਦਾ-ਦਾਦੀ ਨਾਲ ਇਸਨੂੰ ਆਸਾਨੀ ਨਾਲ ਵਰਤ ਸਕਦੇ ਹਨ।",
+        "footer": "ਆਓ ਮਿਲ ਕੇ ਇੱਕ ਸਿਹਤਮੰਦ ਭਵਿੱਖ ਉਗਾਈਏ।",
+        "choose": "ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ",
+        "doctor_text": "ਇੱਥੇ ਫ਼ਸਲ ਦੇ ਪੱਤੇ ਦੀ ਤਸਵੀਰ ਅਪਲੋਡ ਕਰੋ। ਏਆਈ ਜਾਂਚ ਅਗਲੇ ਪੜਾਅ ਵਿੱਚ ਜੋੜੀ ਜਾਵੇਗੀ।",
+        "guide_text": "ਇੱਥੇ ਫ਼ਸਲਾਂ ਦੀ ਸੰਭਾਲ ਬਾਰੇ ਸੌਖੀ ਜਾਣਕਾਰੀ ਮਿਲੇਗੀ।",
+        "about_text": "ਕਿਸਾਨ ਮਿੱਤਰ ਟੀਮ HackHers ਵੱਲੋਂ ਬਣਾਇਆ ਗਿਆ ਏਆਈ ਖੇਤੀਬਾੜੀ ਸਹਾਇਕ ਹੈ।"
+    }
+}
+
+# ---------------- CUSTOM DESIGN ----------------
+
+st.markdown("""
+<style>
+.stApp {
+    background-color: #f4f8ee;
+}
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+h1, h2, h3 {
+    color: #245b35;
+}
+
+.hero {
+    background: linear-gradient(120deg, #d9f0d5, #fff4d6);
+    padding: 38px 30px;
+    border-radius: 22px;
+    border: 1px solid #dcebd5;
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: 42px;
+    color: #205c32;
+}
+
+.hero p {
+    font-size: 18px;
+    color: #355d40;
+}
+
+.feature-card {
+    background: white;
+    padding: 22px;
+    border-radius: 18px;
+    border: 1px solid #e0eadb;
+    min-height: 185px;
+    box-shadow: 0 3px 12px rgba(30, 70, 35, 0.06);
+}
+
+.stButton button {
+    background-color: #287a42;
+    color: white;
+    border-radius: 12px;
+    border: none;
+    min-height: 48px;
+    font-weight: bold;
+}
+
+.stButton button:hover {
+    background-color: #1d5e32;
+    color: white;
+}
+
+footer {
+    visibility: hidden;
+}
+</style>
+""", unsafe_allow_html=True)
+
+# ---------------- LANGUAGE SELECTOR ----------------
+
+st.sidebar.title("🌱 Kisan Mitra")
+
+language = st.sidebar.selectbox(
+    "🌍 Choose your language / भाषा चुनें / ਭਾਸ਼ਾ ਚੁਣੋ",
+    ["English", "हिंदी", "ਪੰਜਾਬੀ"]
+)
+
+t = translations[language]
+
+# ---------------- NAVIGATION ----------------
+
+page = st.sidebar.radio(
+    t["choose"],
+    [t["home"], t["doctor"], t["guide"], t["about"]]
+)
+
+# ---------------- HOME PAGE ----------------
+
+if page == t["home"]:
+
+    st.markdown(f"""
+    <div class="hero">
+        <h1>🌱 {t["welcome"]}</h1>
+        <p><b>{t["subtitle"]}</b></p>
+        <p>{t["intro"]}</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.write("")
+
+    st.header(t["features"])
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.markdown(f"""
+        <div class="feature-card">
+            <h2>📸</h2>
+            <h3>{t["crop_title"]}</h3>
+            <p>{t["crop_desc"]}</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col2:
+        st.markdown(f"""
+        <div class="feature-card">
+            <h2>🌾</h2>
+            <h3>{t["guide_title"]}</h3>
+            <p>{t["guide_desc"]}</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col3:
+        st.markdown(f"""
+        <div class="feature-card">
+            <h2>☀️</h2>
+            <h3>{t["weather_title"]}</h3>
+            <p>{t["weather_desc"]}</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.write("")
+    st.success("👨‍👩‍👧 " + t["easy"])
+    st.write(t["easy_desc"])
+
+    st.divider()
+
+    st.markdown(
+        "<h3 style='text-align:center;color:#287a42;'>"
+        + t["footer"] +
+        "</h3>",
+        unsafe_allow_html=True
+    )
+
+# ---------------- AI CROP DOCTOR ----------------
+
+elif page == t["doctor"]:
+
+    st.title(t["crop_title"])
+    st.write(t["doctor_text"])
+
+    # Translated labels
+    labels = {
+        "English": {
+            "crop": "Select your crop",
+            "tomato": "Tomato",
+            "upload": "Upload a leaf photograph",
+            "analyse": "🔍 Analyse Leaf",
+            "preview": "Your uploaded photograph",
+            "success": "Photograph uploaded successfully!",
+            "next": "Your photograph is ready for AI analysis. We will connect the trained model in the next step."
+        },
+        "हिंदी": {
+            "crop": "अपनी फसल चुनें",
+            "tomato": "टमाटर",
+            "upload": "पत्ते की तस्वीर अपलोड करें",
+            "analyse": "🔍 पत्ते की जाँच करें",
+            "preview": "आपकी अपलोड की गई तस्वीर",
+            "success": "तस्वीर सफलतापूर्वक अपलोड हो गई!",
+            "next": "आपकी तस्वीर एआई जाँच के लिए तैयार है। अगले चरण में हम प्रशिक्षित मॉडल जोड़ेंगे।"
+        },
+        "ਪੰਜਾਬੀ": {
+            "crop": "ਆਪਣੀ ਫ਼ਸਲ ਚੁਣੋ",
+            "tomato": "ਟਮਾਟਰ",
+            "upload": "ਪੱਤੇ ਦੀ ਤਸਵੀਰ ਅਪਲੋਡ ਕਰੋ",
+            "analyse": "🔍 ਪੱਤੇ ਦੀ ਜਾਂਚ ਕਰੋ",
+            "preview": "ਤੁਹਾਡੀ ਅਪਲੋਡ ਕੀਤੀ ਤਸਵੀਰ",
+            "success": "ਤਸਵੀਰ ਸਫਲਤਾਪੂਰਵਕ ਅਪਲੋਡ ਹੋ ਗਈ!",
+            "next": "ਤੁਹਾਡੀ ਤਸਵੀਰ ਏਆਈ ਜਾਂਚ ਲਈ ਤਿਆਰ ਹੈ। ਅਗਲੇ ਪੜਾਅ ਵਿੱਚ ਅਸੀਂ ਸਿਖਲਾਈ ਪ੍ਰਾਪਤ ਮਾਡਲ ਜੋੜਾਂਗੇ।"
+        }
+    }
+
+    text = labels[language]
+
+    st.subheader(text["crop"])
+
+    crop = st.selectbox(
+        text["crop"],
+        [text["tomato"]]
+    )
+
+    st.write("📷")
+
+    uploaded_file = st.file_uploader(
+        text["upload"],
+        type=["jpg", "jpeg", "png"]
+    )
+
+    if uploaded_file is not None:
+
+        st.image(
+            uploaded_file,
+            caption=text["preview"],
+            use_container_width=True
+        )
+
+        st.success(text["success"])
+
+        if st.button(text["analyse"]):
+            image = Image.open(uploaded_file)
+            processed_image = preprocess_image(image)
+
+            predictions = model.predict(processed_image)
+
+            predicted_index = np.argmax(predictions[0])
+            predicted_class = CLASS_NAMES[predicted_index]
+            confidence = float(np.max(predictions[0])) * 100
+
+            st.success(f"Prediction: {predicted_class}")
+            st.write(f"Confidence: {confidence:.2f}%")
+
+# ---------------- FARMING GUIDE ----------------
+
+elif page == t["guide"]:
+    st.title(t["guide_title"])
+    st.write(t["guide_text"])
+
+# ---------------- ABOUT US ----------------
+
+elif page == t["about"]:
+    st.title(t["about"])
+    st.write(t["about_text"])
