@@ -467,11 +467,216 @@ elif page == t["doctor"]:
 # ---------------- FARMING GUIDE ----------------
 
 elif page == t["guide"]:
-    st.title(t["guide_title"])
-    st.write(t["guide_text"])
 
+    st.title("🌾 Farming Knowledge Centre")
+
+    st.markdown("""
+    <div class="hero">
+        <h1>🌱 Grow Smarter, Farm Better!</h1>
+        <p>Simple and useful farming knowledge for healthier crops
+        and a greener future.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.write("")
+
+    st.subheader("🌿 Explore Essential Farming Tips")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        with st.container(border=True):
+            st.subheader("🌱 1. Soil Health")
+            st.write("""
+            - Check soil condition before planting.
+            - Add suitable organic matter to improve soil structure.
+            - Avoid excessive fertilizer use.
+            - Consider soil testing to understand nutrient requirements.
+            """)
+
+        with st.container(border=True):
+            st.subheader("💧 2. Smart Irrigation")
+            st.write("""
+            - Water crops according to their growth stage.
+            - Check soil moisture before irrigation.
+            - Avoid unnecessary overwatering.
+            - Prefer efficient irrigation methods where suitable.
+            """)
+
+        with st.container(border=True):
+            st.subheader("🌾 3. Crop Management")
+            st.write("""
+            - Select seeds suitable for your local climate.
+            - Follow recommended sowing practices.
+            - Remove weeds regularly.
+            - Monitor crop growth throughout the season.
+            """)
+
+    with col2:
+        with st.container(border=True):
+            st.subheader("🐛 4. Pest and Disease Care")
+            st.write("""
+            - Inspect leaves and stems regularly.
+            - Look for unusual spots, colour changes and damage.
+            - Identify the problem before choosing a treatment.
+            - Seek agricultural expert advice when needed.
+            """)
+
+        with st.container(border=True):
+            st.subheader("🌻 5. Sustainable Farming")
+            st.write("""
+            - Use natural resources responsibly.
+            - Consider crop rotation.
+            - Reduce unnecessary chemical applications.
+            - Protect soil and water resources.
+            """)
+
+        with st.container(border=True):
+            st.subheader("🌦️ 6. Weather Awareness")
+            st.write("""
+            - Check local weather forecasts.
+            - Plan irrigation around expected rainfall.
+            - Monitor weather warnings.
+            - Take suitable precautions during extreme weather.
+            """)
+
+    st.divider()
+
+    st.subheader("💡 Quick Farming Reminders")
+
+    tips = [
+        "Healthy soil is the foundation of healthy crops.",
+        "Regular crop inspection helps identify problems early.",
+        "Use fertilizers according to soil-test results and crop needs.",
+        "Choose crop varieties suitable for your region.",
+        "Ask agricultural experts when disease identification is uncertain."
+    ]
+
+    for tip in tips:
+        st.success("🌿 " + tip)
+
+    st.info(
+        "Note: These are general educational farming tips. "
+        "Crop-specific decisions should consider local soil, "
+        "weather and agricultural expert recommendations."
+    )
 # ---------------- ABOUT US ----------------
 
 elif page == t["about"]:
-    st.title(t["about"])
-    st.write(t["about_text"])
+
+    st.title("🌱 About Kisan Mitra")
+
+    st.markdown("""
+    <div class="hero">
+        <h1>🌾 KISAN MITRA</h1>
+        <h3>Your AI-Powered Farming Assistant</h3>
+        <p>
+        Making farming knowledge more accessible through
+        technology, artificial intelligence and innovation.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.write("")
+
+    st.subheader("🌿 Our Story")
+
+    st.write("""
+    Kisan Mitra is an AI-powered farming assistant created by
+    **Team Zyphora**.
+
+    Our aim is to make useful farming information easier to
+    access and help users understand possible crop-health
+    problems with the support of Artificial Intelligence.
+
+    We believe technology can play an important role in making
+    agriculture more informed, accessible and sustainable.
+    """)
+
+    st.divider()
+
+    st.subheader("🎯 Our Mission")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.markdown("""
+        <div class="feature-card">
+            <h2>🌱</h2>
+            <h3>Crop Awareness</h3>
+            <p>
+            Help users explore possible crop-leaf diseases
+            through AI-based image analysis.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col2:
+        st.markdown("""
+        <div class="feature-card">
+            <h2>📚</h2>
+            <h3>Farming Knowledge</h3>
+            <p>
+            Provide accessible information about crop care,
+            soil health and sustainable farming.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col3:
+        st.markdown("""
+        <div class="feature-card">
+            <h2>🤖</h2>
+            <h3>Technology for Agriculture</h3>
+            <p>
+            Explore how Artificial Intelligence can support
+            better-informed farming decisions.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.divider()
+
+    st.subheader("👩‍💻 Meet the Contributor")
+
+    st.markdown("""
+    <div style="
+        background: linear-gradient(120deg,#d9f0d5,#fff4d6);
+        padding: 30px;
+        border-radius: 20px;
+        border: 1px solid #dcebd5;
+        text-align: center;
+    ">
+        <h1>👩‍🌾</h1>
+        <h2 style="color:#205c32;">Shruti</h2>
+        <h4>Creator and Sole Contributor</h4>
+        <p>
+        Working on the development and improvement of
+        Kisan Mitra, bringing together AI technology
+        and useful agricultural information.
+        </p>
+        <h3>🌱 Team Zyphora</h3>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.write("")
+    st.divider()
+
+    st.subheader("🚀 Our Vision")
+
+    st.write("""
+    We envision a future where technology and agricultural
+    knowledge work together to make farming information
+    easier to understand and access.
+
+    Kisan Mitra is a step towards that vision.
+    """)
+
+    st.success(
+        "🌾 Kisan Mitra — Growing a smarter and greener future!"
+    )
+
+    st.caption(
+        "AI-generated crop predictions are preliminary and "
+        "should be verified by an agricultural expert."
+    )
