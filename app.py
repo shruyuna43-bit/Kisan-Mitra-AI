@@ -2,6 +2,9 @@
 import streamlit as st
 from PIL import Image
 import numpy as np
+import tensorflow as tf
+import json
+from pathlib import Path
 
 try:
     import tensorflow as tf
@@ -13,12 +16,23 @@ except Exception as e:
     MODEL_ERROR = str(e)
 
 
+# ---------------- LOAD TRAINED AI MODEL ----------------
+
 @st.cache_resource
 def load_model():
+    model_path = Path("kisan_mitra_model.keras")
+
     if not MODEL_AVAILABLE:
         return None
-    return tf.keras.models.load_model("kisan_mitra_model.keras")
 
+    if not model_path.exists():
+        return None
+
+    try:
+        return tf.keras.models.load_model(str(model_path))
+    except Exception as e:
+        st.error(f"Model loading error: {e}")
+        return None
 
 model = load_model()
 
@@ -279,8 +293,17 @@ elif page == t["doctor"]:
             "analyse": "🔍 Analyse Leaf",
             "preview": "Your uploaded photograph",
             "success": "Photograph uploaded successfully!",
-            "next": "Your photograph is ready for AI analysis. We will connect the trained model in the next step."
+            "model_error": "AI Model not found. Please check your model file.",
+            "analysis_success": "Leaf analysis completed!",
+            "result": "Analysis Result",
+            "disease": "Detected Disease",
+            "confidence": "Model Confidence",
+            "symptoms": "Symptoms",
+            "guidance": "Recommended Guidance",
+            "uncertain": "Prediction is uncertain. Please upload a clearer photograph.",
+            "error": "Analysis error"
         },
+
         "हिंदी": {
             "crop": "अपनी फसल चुनें",
             "tomato": "टमाटर",
@@ -288,8 +311,17 @@ elif page == t["doctor"]:
             "analyse": "🔍 पत्ते की जाँच करें",
             "preview": "आपकी अपलोड की गई तस्वीर",
             "success": "तस्वीर सफलतापूर्वक अपलोड हो गई!",
-            "next": "आपकी तस्वीर एआई जाँच के लिए तैयार है। अगले चरण में हम प्रशिक्षित मॉडल जोड़ेंगे।"
+            "model_error": "AI मॉडल नहीं मिला। कृपया मॉडल फ़ाइल जाँचें।",
+            "analysis_success": "पत्ते की जाँच पूरी हुई!",
+            "result": "जाँच का परिणाम",
+            "disease": "पहचानी गई बीमारी",
+            "confidence": "मॉडल का विश्वास स्तर",
+            "symptoms": "लक्षण",
+            "guidance": "सुझाव",
+            "uncertain": "परिणाम निश्चित नहीं है। कृपया साफ तस्वीर अपलोड करें।",
+            "error": "जाँच में त्रुटि"
         },
+
         "ਪੰਜਾਬੀ": {
             "crop": "ਆਪਣੀ ਫ਼ਸਲ ਚੁਣੋ",
             "tomato": "ਟਮਾਟਰ",
@@ -297,11 +329,38 @@ elif page == t["doctor"]:
             "analyse": "🔍 ਪੱਤੇ ਦੀ ਜਾਂਚ ਕਰੋ",
             "preview": "ਤੁਹਾਡੀ ਅਪਲੋਡ ਕੀਤੀ ਤਸਵੀਰ",
             "success": "ਤਸਵੀਰ ਸਫਲਤਾਪੂਰਵਕ ਅਪਲੋਡ ਹੋ ਗਈ!",
-            "next": "ਤੁਹਾਡੀ ਤਸਵੀਰ ਏਆਈ ਜਾਂਚ ਲਈ ਤਿਆਰ ਹੈ। ਅਗਲੇ ਪੜਾਅ ਵਿੱਚ ਅਸੀਂ ਸਿਖਲਾਈ ਪ੍ਰਾਪਤ ਮਾਡਲ ਜੋੜਾਂਗੇ।"
+            "model_error": "AI ਮਾਡਲ ਨਹੀਂ ਮਿਲਿਆ। ਮਾਡਲ ਫਾਈਲ ਦੀ ਜਾਂਚ ਕਰੋ।",
+            "analysis_success": "ਪੱਤੇ ਦੀ ਜਾਂਚ ਪੂਰੀ ਹੋ ਗਈ!",
+            "result": "ਜਾਂਚ ਦਾ ਨਤੀਜਾ",
+            "disease": "ਪਛਾਣੀ ਗਈ ਬਿਮਾਰੀ",
+            "confidence": "ਮਾਡਲ ਦਾ ਭਰੋਸਾ ਪੱਧਰ",
+            "symptoms": "ਲੱਛਣ",
+            "guidance": "ਸੁਝਾਅ",
+            "uncertain": "ਨਤੀਜਾ ਪੱਕਾ ਨਹੀਂ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਸਾਫ਼ ਤਸਵੀਰ ਅਪਲੋਡ ਕਰੋ।",
+            "error": "ਜਾਂਚ ਵਿੱਚ ਗਲਤੀ"
         }
     }
 
     text = labels[language]
+
+    # Disease information
+    DISEASE_INFO = {
+
+        "Early Blight": {
+            "symptoms": "Brown spots with concentric ring patterns, mainly on older leaves.",
+            "guidance": "Remove severely affected leaves where appropriate, avoid wetting foliage, and seek local agricultural guidance."
+        },
+
+        "Late Blight": {
+            "symptoms": "Dark, irregular lesions that may spread rapidly across leaves.",
+            "guidance": "Inspect nearby plants, avoid handling wet foliage, and consult an agricultural expert promptly."
+        },
+
+        "Healthy": {
+            "symptoms": "No obvious disease symptoms detected by the AI model.",
+            "guidance": "Continue regular watering, crop monitoring and proper plant care."
+        }
+    }
 
     st.subheader(text["crop"])
 
@@ -310,8 +369,6 @@ elif page == t["doctor"]:
         [text["tomato"]]
     )
 
-    st.write("📷")
-
     uploaded_file = st.file_uploader(
         text["upload"],
         type=["jpg", "jpeg", "png"]
@@ -319,26 +376,93 @@ elif page == t["doctor"]:
 
     if uploaded_file is not None:
 
+        image = Image.open(uploaded_file).convert("RGB")
+
         st.image(
-            uploaded_file,
+            image,
             caption=text["preview"],
             use_container_width=True
         )
 
         st.success(text["success"])
 
+        # ---------------- AI ANALYSIS ----------------
+
         if st.button(text["analyse"]):
-            image = Image.open(uploaded_file)
-            processed_image = preprocess_image(image)
 
-            predictions = model.predict(processed_image)
+            if model is None:
 
-            predicted_index = np.argmax(predictions[0])
-            predicted_class = CLASS_NAMES[predicted_index]
-            confidence = float(np.max(predictions[0])) * 100
+                st.error(text["model_error"])
 
-            st.success(f"Prediction: {predicted_class}")
-            st.write(f"Confidence: {confidence:.2f}%")
+            else:
+
+                try:
+
+                    # Preprocess image
+                    processed_image = preprocess_image(image)
+
+                    # Model prediction
+                    predictions = model.predict(
+                        processed_image,
+                        verbose=0
+                    )
+
+                    predicted_index = int(
+                        np.argmax(predictions[0])
+                    )
+
+                    predicted_class = CLASS_NAMES[predicted_index]
+
+                    confidence = float(
+                        np.max(predictions[0])
+                    ) * 100
+
+                    st.success(text["analysis_success"])
+
+                    st.divider()
+
+                    st.subheader("🌿 " + text["result"])
+
+                    st.write(
+                        f"**{text['disease']}:** {predicted_class}"
+                    )
+
+                    st.metric(
+                        text["confidence"],
+                        f"{confidence:.2f}%"
+                    )
+
+                    # ---------------- STEP 5: SYMPTOMS ----------------
+
+                    if confidence < 60:
+
+                        st.warning(text["uncertain"])
+
+                    elif predicted_class in DISEASE_INFO:
+
+                        info = DISEASE_INFO[predicted_class]
+
+                        st.subheader("🔍 " + text["symptoms"])
+
+                        st.write(info["symptoms"])
+
+                        st.subheader("🌱 " + text["guidance"])
+
+                        st.write(info["guidance"])
+
+                    else:
+
+                        st.warning(
+                            "Unknown prediction. Please consult an agricultural expert."
+                        )
+
+                    st.caption(
+                        "Note: AI predictions are preliminary and should be verified by an agricultural expert."
+                    )
+
+                except Exception as e:
+
+                    st.error(f"{text['error']}: {e}")
 
 # ---------------- FARMING GUIDE ----------------
 
